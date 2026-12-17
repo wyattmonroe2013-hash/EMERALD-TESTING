@@ -17,7 +17,11 @@ async function getMessagingInstance(){
 }
 async function getServiceWorker(){
  if(!("serviceWorker" in navigator))throw new Error("Service workers are not supported by this browser.");
- if(!registrationPromise)registrationPromise=navigator.serviceWorker.register("/firebase-messaging-sw.js",{scope:"/"});
+ if(!registrationPromise){
+  const workerUrl=new URL("../firebase-messaging-sw.js",import.meta.url);
+  const scopeUrl=new URL("../",import.meta.url);
+  registrationPromise=navigator.serviceWorker.register(workerUrl.href,{scope:scopeUrl.href});
+ }
  return registrationPromise;
 }
 async function saveToken(token){
