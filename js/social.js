@@ -1,5 +1,5 @@
 import {db} from "./firebase.js";
-import {initPushNotifications, disablePushNotifications, getPushNotificationStatus} from "./firebase-messaging.js";
+import {initPushNotifications, getPushNotificationStatus} from "./firebase-messaging.js";
 import {collection,doc,getDoc,getDocs,query,where,orderBy,limit,addDoc,setDoc,updateDoc,deleteDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const $=id=>document.getElementById(id), me=localStorage.getItem("username"), role=(localStorage.getItem("role")||"").toLowerCase();
 if(!me||localStorage.getItem("loggedIn")!=="true")location.replace("index.html");
