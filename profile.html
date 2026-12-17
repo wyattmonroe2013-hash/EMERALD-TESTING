@@ -283,7 +283,8 @@ button:hover{
   <h1>My Profile</h1>
 
   <div class="status">
-    Iridium User Panel
+    <a href="community.html" style="color:var(--primary);text-decoration:none;margin-right:14px;">Community</a>
+    <a href="home.html" style="color:var(--primary);text-decoration:none;">Game Library</a>
   </div>
 </div>
 
@@ -343,6 +344,14 @@ button:hover{
         <div class="info-row">
           <span class="label">Friends</span>
           <span id="friendCount">0</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Total playtime</span>
+          <span id="playtimeDisplay">0 min</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Favorite games</span>
+          <span id="favoriteGamesDisplay">Not set</span>
         </div>
 
       </div>
@@ -415,6 +424,11 @@ button:hover{
         >
           Update Status
         </button>
+
+        <br><br>
+        <label for="favoritesInput">Favorite games (separate with commas)</label>
+        <input id="favoritesInput" maxlength="240" placeholder="Minecraft, Retro Bowl, ...">
+        <button id="saveFavoritesBtn" class="btn-primary">Save Favorite Games</button>
 
       </div>
 
@@ -614,6 +628,18 @@ async function load(){
   ).innerText =
     currentUser.friends?.length || 0;
 
+  const totalSeconds = Number(currentUser.siteTimeSeconds || 0);
+  const totalMinutes = Math.floor(totalSeconds / 60);
+  document.getElementById("playtimeDisplay").innerText =
+    totalMinutes >= 60
+      ? Math.floor(totalMinutes / 60) + " hr " + (totalMinutes % 60) + " min"
+      : totalMinutes + " min";
+
+  const favorites = Array.isArray(currentUser.favoriteGames) ? currentUser.favoriteGames : [];
+  document.getElementById("favoritesInput").value = favorites.join(", ");
+  document.getElementById("favoriteGamesDisplay").innerText =
+    favorites.length ? favorites.join(", ") : "Not set";
+
   document.getElementById(
     "avatar"
   ).src =
@@ -804,6 +830,22 @@ async ()=>{
 
   load();
 
+};
+
+/* FAVORITE GAMES */
+document.getElementById("saveFavoritesBtn").onclick = async () => {
+  const favorites = [...new Set(
+    document.getElementById("favoritesInput").value
+      .split(",").map(x => x.trim()).filter(Boolean)
+  )].slice(0, 12);
+  try {
+    await updateDoc(doc(db, "users", docId), { favoriteGames: favorites });
+    toast("Favorite games saved", "success");
+    load();
+  } catch (err) {
+    console.error(err);
+    toast("Could not save favorite games", "error");
+  }
 };
 
 /* PASSWORD */
