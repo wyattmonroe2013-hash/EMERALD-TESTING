@@ -97,3 +97,7 @@ exports.autoApproveAccountRequests = onSchedule(
     console.log(`7-day account auto-approval complete. Approved: ${approved}; skipped: ${skipped}.`);
   }
 );
+
+
+// Load the push notification trigger alongside the existing scheduled account function.
+require("./pushNotifications");

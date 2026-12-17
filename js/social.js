@@ -1,4 +1,5 @@
 import {db} from "./firebase.js";
+import {initPushNotifications, disablePushNotifications, getPushNotificationStatus} from "./firebase-messaging.js";
 import {collection,doc,getDoc,getDocs,query,where,orderBy,limit,addDoc,setDoc,updateDoc,deleteDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const $=id=>document.getElementById(id), me=localStorage.getItem("username"), role=(localStorage.getItem("role")||"").toLowerCase();
 if(!me||localStorage.getItem("loggedIn")!=="true")location.replace("index.html");
@@ -80,6 +81,23 @@ $("claimChallenge").onclick=async()=>{
   if(posts.empty&&reviews.empty){say("Publish a community discussion or game review before claiming today's challenge.",true);return}
   await setDoc(ref("challengeCompletions",challengeId),{username:me,challengeDate:today,challenge:"community-contributor",completedAt:Date.now()});await unlock("challenge-streak","Daily Player","Completed a daily challenge.");await notify(me,"challenge-complete","Daily challenge completed","You completed today's Emerald challenge.");loadChallenge();loadNotifications()}catch(e){say("Challenge completion could not be saved.",true)}};
 async function loadLeaderboard(){try{const s=await getDocs(query(coll("users"),orderBy("siteTimeSeconds","desc"),limit(10)));$("leaderboard").innerHTML=s.docs.length?s.docs.map((d,i)=>{const x=d.data();return '<div class="item"><div class="item-main"><b>#'+(i+1)+' · '+esc(x.username||"Member")+'</b><small>'+Math.floor((Number(x.siteTimeSeconds)||0)/3600)+' hours recorded</small></div></div>'}).join(""):'<p class="empty">No activity rankings yet.</p>'}catch(e){$("leaderboard").innerHTML='<p class="error">Leaderboard unavailable. It needs users read access and a siteTimeSeconds field.</p>'}}
+const pushButton=$("pushNotificationsButton"),pushStatus=$("pushNotificationsStatus");
+async function refreshPushStatus(){
+ if(!pushStatus||!pushButton)return;
+ const status=getPushNotificationStatus();
+ if(status.unsupported){pushStatus.textContent="This browser does not support web push notifications.";pushButton.disabled=true;return}
+ if(status.permission==="denied"){pushStatus.textContent="Notifications are blocked by your browser. Allow them in site settings to enable push.";pushButton.textContent="Notifications blocked";pushButton.disabled=true;return}
+ if(status.permission==="granted"){pushButton.textContent="Refresh notification setup";pushStatus.textContent="Browser permission is enabled. Checking this device's registration…";try{await initPushNotifications({requestPermission:false});pushStatus.textContent="Push notifications are enabled on this device."}catch(e){console.warn(e);pushStatus.textContent="Permission is enabled, but device registration failed. Try the button again."}return}
+ pushButton.textContent="Enable push notifications";pushStatus.textContent="Get Emerald Games alerts even when this page is not open.";
+}
+if(pushButton){
+ pushButton.addEventListener("click",async()=>{
+  pushButton.disabled=true;pushStatus.textContent="Setting up browser notifications…";
+  try{const token=await initPushNotifications({requestPermission:true});if(token){pushStatus.textContent="Push notifications are enabled on this device.";pushButton.textContent="Refresh notification setup"}else{await refreshPushStatus();if(Notification.permission==="default")pushStatus.textContent="Permission was not granted."}}
+  catch(e){console.error("Push notification setup failed",e);pushStatus.textContent=e?.message||"Could not enable push notifications. Check browser permissions and try again."}
+  finally{pushButton.disabled=false}
+ });
+}
 async function loadSettings(){try{const s=await getDoc(ref("emeraldSettings",encodeURIComponent(me)));if(!s.exists())return;const d=s.data();$("tagline").value=d.tagline||"";$("theme").value=d.theme||"emerald";$("publicProfile").checked=d.publicProfile!==false;$("friendAlerts").checked=d.friendAlerts!==false;document.body.dataset.theme=d.theme||"emerald"}catch(e){console.warn(e)}}
 $("settingsForm").onsubmit=async e=>{e.preventDefault();try{const d={username:me,tagline:$("tagline").value.trim(),theme:$("theme").value,publicProfile:$("publicProfile").checked,friendAlerts:$("friendAlerts").checked,updatedAt:Date.now()};await setDoc(ref("emeraldSettings",encodeURIComponent(me)),d,{merge:true});document.body.dataset.theme=d.theme;say("Your preferences have been saved.")}catch(err){say("Could not save preferences. Check Firestore permissions.",true)}};
 async function loadAdmin(){if(!isStaff)return;try{const s=await getDoc(ref("system","announcement"));if(s.exists()){$("announcementText").value=s.data().text||"";$("announcementEnabled").checked=!!s.data().enabled}}catch(e){}try{const [reports,events]=await Promise.all([getDocs(query(coll("communityReports"),where("status","==","open"),orderBy("createdAt","desc"),limit(20))),getDocs(query(coll("communityEvents"),where("status","==","pending"),orderBy("createdAt","desc"),limit(20)))]);$("adminReports").innerHTML=reports.empty?'<p class="empty">No open reports.</p>':reports.docs.map(d=>'<div class="item"><div class="item-main"><b>'+esc(d.data().type)+' · '+esc(d.data().reportedBy)+'</b><small>'+esc(d.data().reason)+'</small></div><button data-resolve="'+esc(d.id)+'">Review</button></div>').join("");$("adminEvents").innerHTML=events.empty?'<p class="empty">No pending events.</p>':events.docs.map(d=>'<div class="item"><div class="item-main"><b>'+esc(d.data().title)+'</b><small>By '+esc(d.data().createdBy)+'</small></div><div class="actions"><button data-approve="'+esc(d.id)+'">Approve</button><button data-reject="'+esc(d.id)+'">Decline</button></div></div>').join("");document.querySelectorAll("[data-resolve]").forEach(b=>b.onclick=async()=>{await updateDoc(ref("communityReports",b.dataset.resolve),{status:"reviewed",reviewedBy:me,reviewedAt:Date.now()});loadAdmin()});document.querySelectorAll("[data-approve]").forEach(b=>b.onclick=async()=>{await updateDoc(ref("communityEvents",b.dataset.approve),{status:"approved",reviewedBy:me,reviewedAt:Date.now()});loadAdmin()});document.querySelectorAll("[data-reject]").forEach(b=>b.onclick=async()=>{await updateDoc(ref("communityEvents",b.dataset.reject),{status:"declined",reviewedBy:me,reviewedAt:Date.now()});loadAdmin()})}catch(e){console.error(e);$("adminReports").textContent=$("adminEvents").textContent="Moderation queues unavailable."}}
@@ -89,5 +107,5 @@ $("newsForm").onsubmit=async e=>{
  catch(err){say("News article could not be published.",true)}
 };
 $("announcementForm").onsubmit=async e=>{e.preventDefault();if(!isStaff)return;try{await setDoc(ref("system","announcement"),{text:$("announcementText").value.trim(),enabled:$("announcementEnabled").checked,updatedBy:me,updatedAt:Date.now()},{merge:true});say("Announcement settings saved.")}catch(err){say("Announcement could not be saved.",true)}};
-async function init(){await Promise.all([loadFriends(),loadNotifications(),loadNews(),loadAchievements(),loadStats(),loadGroups(),loadReviews(),loadChallenge(),loadLeaderboard(),loadSettings()]);if(isStaff)loadAdmin()}
+async function init(){await refreshPushStatus();await Promise.all([loadFriends(),loadNotifications(),loadNews(),loadAchievements(),loadStats(),loadGroups(),loadReviews(),loadChallenge(),loadLeaderboard(),loadSettings()]);if(isStaff)loadAdmin()}
 init();
