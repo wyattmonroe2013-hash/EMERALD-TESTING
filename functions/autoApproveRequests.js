@@ -100,4 +100,4 @@ exports.autoApproveAccountRequests = onSchedule(
 
 
 // Load the push notification trigger alongside the existing scheduled account function.
-require("./pushNotifications");
+Object.assign(exports, require("./pushNotifications"));
