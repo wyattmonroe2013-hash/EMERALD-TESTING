@@ -8,7 +8,8 @@ This change adds a real Firestore-backed community area alongside the existing E
 - `community.css` — responsive Emerald dark/green styling.
 - `js/community.js` — Firestore-backed posts, likes, replies, reports, event suggestions/RSVPs, and a directory derived only from community-post usernames.
 - `community-admin.html` and `js/community-admin.js` — moderator queue for reports and pending event suggestions.
-- `home.html` — adds a Community navigation link.
+- `firestore.indexes.json` — the two composite indexes used by the community moderation queries.
+- `firebase.json` — points the Firebase CLI at the index configuration.
 
 ## Existing data preserved
 
@@ -18,29 +19,49 @@ The member panel on the community page intentionally derives names from public c
 
 ## New Firestore collections
 
-| Collection | Purpose | Fields written by this feature |
-|---|---|---|
-| `communityPosts` | Discussion posts | `username`, `title`, `body`, `category`, `likes[]`, `createdAt`, `updatedAt` |
-| `communityPosts/{postId}/comments` | Replies | `username`, `body`, `createdAt` |
-| `communityReports` | Member reports | `type`, `targetId`, `reportedBy`, `reason`, `status`, `createdAt` |
-| `communityEvents` | Suggested/approved events | `title`, `date`, `description`, `createdBy`, `status`, `attendees[]`, `createdAt` |
+| Collection | Purpose |
+|---|---|
+| `communityPosts` | Discussion posts |
+| `communityPosts/{postId}/comments` | Replies |
+| `communityReports` | Member reports |
+| `communityEvents` | Suggested/approved events |
 
 Event suggestions start with `status: "pending"` and only approved events are shown to members.
 
-## Required security work before public production use
+## Composite indexes
 
-The existing Emerald Games sign-in stores its session and role in browser localStorage; that is not a server-verifiable identity. A visitor can edit localStorage in developer tools. Therefore the role check in `community-admin.html` is a UI gate only, not an authorization boundary.
+The index file defines exactly the compound queries used by the current community moderation page:
 
-Before enabling writes on a public deployment, enforce permissions in Firestore Security Rules backed by a trusted identity, or route writes/moderation through a trusted Cloud Function that validates the existing Emerald Games account and role server-side. In particular:
+- `communityReports`: `status ASCENDING`, `createdAt DESCENDING`.
+- `communityEvents`: `status ASCENDING`, `createdAt DESCENDING`.
 
-- Public/member reads must expose only community content, never account password hashes or private user fields.
-- Post creation and replies must validate the submitting account server-side.
-- Only trusted moderators/admins may resolve reports, delete posts, or approve/decline events.
-- Members must not be able to set their own role or approve their own events.
-- Add the composite indexes requested by Firestore if it reports missing indexes for the report/event queries.
+Deploy only the Firestore indexes from the repository root:
 
-Do not replace the existing Firestore rules with permissive test rules. The new collection names can be added to the current policy without changing existing account/chat data.
+```bash
+npm install -g firebase-tools
+firebase login
+firebase deploy --only firestore:indexes --project securly-plans-main
+```
 
-## Deploy
+This command deploys index definitions only. It does not deploy or change Firestore Security Rules, Cloud Functions, account data, or chat data. Indexes can take several minutes to build.
 
-The new pages are static-hosting compatible. Open `community.html` after signing in, or use the Community link on `home.html`. The existing `chat.html` remains the chat destination; this change does not replace or migrate chat history.
+## Security rules — intentionally not overwritten
+
+There is no existing `firestore.rules` file in this repository, so a complete replacement ruleset cannot be safely authored here. Replacing the rules without seeing the currently deployed policy could break Emerald Games login/account workflows, account requests, chat, or playtime.
+
+There is also an important limitation in the current Emerald Games browser sign-in: its session and role are stored in localStorage. Firestore Security Rules cannot trust localStorage, so the current `admin`/`mod` check in the community admin page is only a UI gate, not real authorization.
+
+Before public production use, provide the currently deployed Firestore rules and implement a server-verifiable identity/role mechanism. Then merge narrowly scoped rules for the four community collections. Do not deploy permissive test rules. In particular, members must not be able to assign roles, approve events, resolve reports, or delete other members' content.
+
+## Scheduled account-request approval
+
+The scheduled `autoApproveAccountRequests` function remains source code only until it is merged into the existing Firebase Functions workspace and deployed. This repository does not contain the existing root Functions entry point/configuration, so this index-only Firebase configuration deliberately does not attempt to deploy Functions.
+
+## Unchanged
+
+- Existing Emerald Games accounts and user documents.
+- Passwords and password hashes.
+- Account requests and approval workflow.
+- Existing chat pages and chat history.
+- Existing playtime records.
+- Game files.
