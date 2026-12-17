@@ -48,10 +48,11 @@ exports.autoApproveAccountRequests = onSchedule(
             return false;
           }
 
-          const matches = await transaction.get(
-            db.collection("users").where("usernameLower", "==", usernameLower)
-          );
-          if (!matches.empty) {
+          const [matches, exactMatches] = await Promise.all([
+            transaction.get(db.collection("users").where("usernameLower", "==", usernameLower)),
+            transaction.get(db.collection("users").where("username", "==", username))
+          ]);
+          if (!matches.empty || !exactMatches.empty) {
             transaction.update(requestRef, {
               autoApprovalBlocked: true,
               autoApprovalNote: "A user with this username already exists. Administrator review is required.",
