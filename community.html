@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f1115"><title>Emerald Games — Community</title>
+<link rel="stylesheet" href="community.css">
+<script>
+if(localStorage.getItem("loggedIn")!=="true"){location.replace("index.html")}
+</script>
+<script type="module" src="./js/session.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="home.html"><span class="gem">E</span><span>EMERALD <b>GAMES</b><small>COMMUNITY</small></span></a>
+  <nav><a href="home.html">Home</a><a class="active" href="community.html">Community</a><a href="chat.html">Chat</a><a href="profile.html">Profile</a><a href="admin.html" id="adminLink" hidden>Admin</a><a href="community-admin.html" id="moderationLink" hidden>Moderation</a></nav>
+  <div class="account"><span id="currentUser"></span><button id="logout">Logout</button></div>
+</header>
+<main class="wrap">
+  <section class="hero"><div><small>EMERALD GAMES COMMUNITY</small><h1>Play together.<br><em>Build something bigger.</em></h1><p>Talk about games, share ideas, find events, and meet the people behind the community.</p></div><a class="primary" href="#composer">Start a discussion</a></section>
+  <section class="stats"><article><span>Community posts</span><b id="postCount">—</b></article><article><span>Upcoming events</span><b id="eventCount">—</b></article><article><span>Members found</span><b id="memberCount">—</b></article></section>
+  <div class="columns">
+    <section class="maincol">
+      <div class="section-head"><div><small>COMMUNITY FEED</small><h2>Discussions</h2></div><select id="categoryFilter"><option value="All">All topics</option><option>General</option><option>Game discussion</option><option>Question</option><option>Suggestion</option><option>Showcase</option></select></div>
+      <form id="composer" class="panel composer"><h3>Start a discussion</h3><label>Title<input id="postTitle" maxlength="100" required placeholder="What would you like to talk about?"></label><label>Message<textarea id="postBody" maxlength="3000" rows="4" required placeholder="Share your thoughts with the community..."></textarea></label><div class="formrow"><select id="postCategory"><option>General</option><option>Game discussion</option><option>Question</option><option>Suggestion</option><option>Showcase</option></select><button class="primary" type="submit">Publish post</button></div><p class="hint" id="postStatus" role="status"></p></form>
+      <div id="feed" class="feed"><div class="panel">Loading community posts…</div></div>
+    </section>
+    <aside class="sidecol">
+      <section class="panel"><div class="section-head"><div><small>GET TOGETHER</small><h2>Community events</h2></div></div><form id="eventForm" class="compact"><label>Suggest an event<input id="eventTitle" maxlength="90" required placeholder="Event name"></label><label>Date and time<input id="eventDate" type="datetime-local" required></label><label>Details<textarea id="eventDescription" rows="3" maxlength="500" placeholder="What should members know?"></textarea></label><button class="primary full">Submit suggestion</button><p class="hint" id="eventStatus" role="status"></p></form><div id="events"></div></section>
+      <section class="panel"><small>MEMBER DIRECTORY</small><h2>Meet members</h2><input id="memberSearch" class="search" placeholder="Search usernames"><div id="members">Loading members…</div><a class="subtle-link" href="view-users.html">Open member directory →</a></section>
+      <section class="panel"><small>KEEP CONNECTED</small><h2>More Emerald</h2><a class="quicklink" href="chat.html">Open Emerald Chat →</a><a class="quicklink" href="home.html">Browse game library →</a><a class="quicklink" href="profile.html">View your profile →</a></section>
+    </aside>
+  </div>
+  <footer>Emerald Games · Community space</footer>
+</main>
+<script type="module" src="./js/community.js"></script>
+</body></html>
