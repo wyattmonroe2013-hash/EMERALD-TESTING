@@ -12,8 +12,9 @@ const say=(s,bad=false)=>{const n=$("notice");n.textContent=s;n.style.color=bad?
 const time=v=>{try{return v?.toDate?v.toDate().toLocaleString():new Date(v||Date.now()).toLocaleString()}catch{return "Recently"}};
 const coll=n=>collection(db,n), ref=(n,id)=>doc(db,n,id);
 let friends=[],incoming=[],outgoing=[],unread=0;
-function showTab(name){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("active",p.id==="pane-"+name));if(name==="admin"&&isStaff)loadAdmin()}
+function showTab(name){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("active",p.id==="pane-"+name));if(name==="admin"&&isStaff)loadAdmin();if(name==="community"){if(location.hash!=="#community")history.replaceState(null,"","#community")}else if(location.hash)history.replaceState(null,"",location.pathname+location.search)}
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+if(location.hash==="#community")showTab("community");
 function pairId(a,b){return [a,b].sort((x,y)=>x.localeCompare(y)).join("__")}
 async function notify(to,type,title,body){await addDoc(coll("notifications"),{recipient:to,actor:me,type,title,body,read:false,createdAt:Date.now()})}
 async function loadFriends(){
