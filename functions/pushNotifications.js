@@ -29,7 +29,7 @@ exports.sendEmeraldPushNotification=onDocumentCreated("notifications/{notificati
    tokens:chunk.map(t=>t.token),
    notification:{title:String(notification.title||"Emerald Games"),body:String(notification.body||"You have a new notification.")},
    data:{url:"/social.html",notificationId:String(event.params.notificationId)},
-   webpush:{fcmOptions:{link:"https://securly-plans.github.io/social.html"},notification:{icon:"/favicon.svg",badge:"/favicon.svg"}}
+   webpush:{fcmOptions:{link:"https://securly-plans.monroecorp.org/social.html"},notification:{icon:"/favicon.svg",badge:"/favicon.svg"}}
   });
   const removals=[];
   response.responses.forEach((result,index)=>{
