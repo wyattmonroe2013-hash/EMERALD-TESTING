@@ -2,7 +2,7 @@ import {db} from "./firebase.js";
 import {collection,addDoc,query,orderBy,onSnapshot,doc,updateDoc,arrayUnion,arrayRemove,serverTimestamp,getDocs,where,limit} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const $=s=>document.querySelector(s), username=localStorage.getItem("username"), role=(localStorage.getItem("role")||"").toLowerCase();
 if(!username||localStorage.getItem("loggedIn")!=="true") location.replace("index.html");
-$("#currentUser").textContent=username||"Member";
+if($("#currentUser")) $("#currentUser").textContent=username||"Member";
 $("#logout").onclick=()=>{localStorage.clear();location.replace("index.html")};
 if(role==="admin") $("#adminLink").hidden=false;
 if(["admin","mod"].includes(role)) $("#moderationLink").hidden=false;
