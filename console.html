@@ -423,6 +423,7 @@ register("notify.user.push", async (a) => {
   await addDoc(collection(db, "notifications"), {
     userId: user.id,
     username: user.username || null,
+    recipient: user.username || null,
     title: "Admin Notification",
     body: message,
     read: false,
@@ -738,6 +739,7 @@ register("user.notify", async (a) => {
   await addDoc(collection(db, "notifications"), {
     userId: user.id,
     username: user.username || null,
+    recipient: user.username || null,
     title: "Admin Message",
     body: message,
     read: false,
