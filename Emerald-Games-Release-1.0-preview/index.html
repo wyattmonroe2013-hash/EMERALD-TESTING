@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07130e"><title>Emerald Games — Community</title>
+<link rel="stylesheet" href="styles.css"></head>
+<body>
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+ <a class="brand" href="#" data-page="home"><span class="logo">E</span><span>EMERALD <b>GAMES</b></span></a>
+ <small class="nav-label">WORKSPACE</small>
+ <nav>
+  <button class="nav active" data-page="home">⌂ <span>Home</span></button>
+  <button class="nav" data-page="discover">⌕ <span>Discover</span></button>
+  <button class="nav" data-page="games">▣ <span>Game library</span></button>
+  <button class="nav" data-page="community">◎ <span>Community</span></button>
+  <button class="nav" data-page="chat">▤ <span>Chat</span><i class="dot"></i></button>
+  <button class="nav" data-page="events">◷ <span>Events</span></button>
+ </nav>
+ <small class="nav-label gap">YOUR SPACE</small>
+ <nav><button class="nav" data-page="profile">♙ <span>My profile</span></button><button class="nav" data-page="saved">☆ <span>Saved items</span></button></nav>
+ <div class="side-bottom">
+  <div class="online"><i></i><span><b>Community online</b><small>Find your next party.</small></span></div>
+  <button class="nav" data-page="admin">⚙ <span>Administration</span></button>
+  <div class="user-mini"><span class="avatar">WM</span><span><b>Wmonroe01</b><small>Community member</small></span></div>
+ </div>
+</aside>
+<main>
+<header class="topbar"><button class="menu" id="menu">☰</button><div class="crumb">Emerald Games <span>/</span> <b id="crumb">Home</b></div>
+ <div class="top-actions"><input id="globalSearch" placeholder="Search games, posts, members..."><button class="icon" data-page="chat">✉</button><button class="account" data-page="profile"><span class="avatar tiny">WM</span> Wmonroe01⌄</button></div>
+</header>
+<div class="content">
+<section class="page active" id="page-home">
+ <div class="hero"><div><small class="eyebrow">YOUR GAMING COMMUNITY</small><h1>Good to see you,<br><em>Wmonroe01.</em></h1><p>Your community, your games, your next adventure.</p></div><div class="hero-gem">E</div></div>
+ <div class="stats">
+  <article><small>COMMUNITY MEMBERS</small><strong>2,480</strong><label>+8.2% this month</label></article>
+  <article><small>GAMES IN LIBRARY</small><strong>52</strong><label>Ready to explore</label></article>
+  <article><small>UPCOMING EVENTS</small><strong>06</strong><label>Coming up soon</label></article>
+  <article><small>MEMBERS ONLINE</small><strong>184</strong><label>Community is active</label></article>
+ </div>
+ <div class="section-head"><div><small class="eyebrow">THE LATEST</small><h2>Community highlights</h2></div><button class="text-link" data-page="community">Explore community →</button></div>
+ <div class="columns"><article class="panel"><div class="panel-head"><h3>Recent activity</h3><small class="live">● LIVE FEED</small></div><div id="homeFeed"></div><button class="panel-link" data-page="community">View all community posts →</button></article>
+ <div class="stack"><article class="panel"><div class="panel-head"><h3>Featured this week</h3><small class="tag">SPOTLIGHT</small></div><div class="spotlight">✦<small>COMMUNITY SPOTLIGHT</small></div><h3>Meet the makers</h3><p>Share what you're building, playing, or creating with the Emerald community.</p><button class="primary full" data-page="community">Join the conversation</button></article>
+ <article class="panel"><div class="panel-head"><h3>Next event</h3><button class="text-link" data-page="events">All events</button></div><div class="event-brief"><b>22<small>DEC</small></b><span>Winter Community Meetup<small>Community hangout · 6:00 PM</small></span></div></article></div></div>
+</section>
+
+<section class="page" id="page-discover"><small class="eyebrow">FIND YOUR NEXT THING</small><h1>Discover <em>Emerald.</em></h1><p>Explore games, conversations, members, and community activities.</p>
+ <div class="discover-grid"><button data-page="games"><b>▣ Explore games</b><small>Browse the community library</small></button><button data-page="community"><b>◎ Join discussions</b><small>Talk about what you're playing</small></button><button data-page="events"><b>◷ Find events</b><small>Meet up and play together</small></button><button data-page="chat"><b>▤ Meet the community</b><small>Start a conversation</small></button></div>
+ <article class="panel"><h3>Trending conversations</h3><div id="trending"></div></article>
+</section>
+
+<section class="page" id="page-games"><small class="eyebrow">THE PLAYGROUND</small><h1>Game <em>library.</em></h1><p>A home for the games the community loves.</p>
+ <div class="toolbar"><div class="filters"><button class="filter active" data-filter="All">All games</button><button class="filter" data-filter="Arcade">Arcade</button><button class="filter" data-filter="Puzzle">Puzzle</button><button class="filter" data-filter="Action">Action</button></div><input id="gameSearch" placeholder="Find a game..."></div><div class="game-grid" id="gameGrid"></div>
+</section>
+
+<section class="page" id="page-community"><small class="eyebrow">BETTER TOGETHER</small><div class="page-row"><div><h1>The <em>community.</em></h1><p>Share ideas, ask questions, and celebrate what you're playing.</p></div><button class="primary" id="newPost">＋ Create a post</button></div>
+ <div class="community"><article class="panel composer"><span class="avatar">WM</span><button id="compose">What's happening in your gaming world?</button></article><article class="panel" id="communityFeed"></article></div>
+</section>
+
+<section class="page" id="page-chat"><small class="eyebrow">SAY HELLO</small><h1>Community <em>chat.</em></h1><p>A place to talk, coordinate, and connect.</p>
+ <div class="chat panel"><aside><h3>Conversations</h3><div class="room selected"># general<small>Community lounge</small></div><div class="room"># game-talk<small>What are you playing?</small></div><div class="room"># help-and-support<small>Questions and answers</small></div><small class="nav-label">DIRECT MESSAGES</small><div class="room">● JordanD</div><div class="room">● AlexL</div></aside>
+ <div class="chat-main"><div class="chat-head"><b># general</b><small>184 members online · Preview</small></div><div class="messages" id="messages"><p><b>JordanD</b> <small>3:42 PM</small><br>Hey everyone! What have you been playing lately?</p><p><b>AlexL</b> <small>3:45 PM</small><br>Found a few new arcade games. The library is looking great!</p><p><b>Wmonroe01</b> <small>3:47 PM</small><br>Welcome! Share your recommendations here.</p></div><form id="chatForm"><input id="chatInput" placeholder="Message #general..." autocomplete="off"><button class="primary">Send ↑</button></form></div></div>
+ <p class="notice">Preview mode: messages are stored only in this browser. Live chat needs integration with the existing Emerald Games chat service.</p>
+</section>
+
+<section class="page" id="page-events"><small class="eyebrow">SAVE THE DATE</small><div class="page-row"><div><h1>Community <em>events.</em></h1><p>Find your people. Join a meetup. Make something happen.</p></div><button class="primary" id="suggestEvent">＋ Suggest an event</button></div><div class="event-grid" id="eventGrid"></div></section>
+
+<section class="page" id="page-profile"><small class="eyebrow">YOUR CORNER OF EMERALD</small><h1>Member <em>profile.</em></h1><p>A snapshot of your community identity.</p>
+ <div class="profile"><article class="panel profile-card"><div class="cover"></div><span class="big-avatar">WM</span><h2>Wmonroe01</h2><small class="eyebrow">✦ COMMUNITY MEMBER</small><p>Building and exploring the Emerald Games community.</p><div class="profile-stats"><b>12<small>POSTS</small></b><b>36h<small>PLAYTIME</small></b><b>04<small>BADGES</small></b></div><button id="editProfile">Edit profile</button></article>
+ <div class="stack"><article class="panel"><h3>About me</h3><p>Add a bio and favorite games to let the community get to know you.</p></article><article class="panel"><h3>Achievements</h3><div class="badges"><span>✦<small>Early member</small></span><span>◈<small>Conversation starter</small></span><span>♧<small>Game explorer</small></span></div></article><article class="panel"><h3>Favorite games</h3><p>Pixel Dash　 Neon Blocks　 Starfield Run</p></article></div></div>
+</section>
+
+<section class="page" id="page-saved"><small class="eyebrow">KEEP IT CLOSE</small><h1>Your <em>saved items.</em></h1><p>Posts you want to come back to.</p><article class="panel" id="savedList"></article></section>
+
+<section class="page" id="page-admin"><small class="eyebrow">COMMUNITY OPERATIONS</small><h1>Admin <em>overview.</em></h1><p>A workspace for keeping Emerald Games welcoming.</p>
+ <div class="warning"><b>Prototype administration view</b><span>This is a design preview. It does not grant privileges or perform live account actions.</span></div>
+ <div class="stats"><article><small>MEMBERS</small><strong>2,480</strong><label>Account directory</label></article><article><small>PENDING REQUESTS</small><strong>08</strong><label>Queue preview</label></article><article><small>OPEN REPORTS</small><strong>03</strong><label>Moderation queue</label></article><article><small>NEW POSTS</small><strong>24</strong><label>This week</label></article></div>
+ <div class="columns admin"><article class="panel"><h3>Account requests</h3><p>KaiT <small>Requested 2 days ago · Pending</small></p><p>MiraR <small>Requested 5 days ago · Pending</small></p><button class="panel-link" id="requestInfo">Account approval workflow →</button></article><article class="panel"><h3>Moderation queue</h3><p>Community post report <small>Review requested</small></p><p>Chat message report <small>Review requested</small></p><button class="panel-link" id="moderationInfo">Moderation tools overview →</button></article></div>
+</section>
+<footer>© 2026 Emerald Games <span>Built for the community ◆</span><span>Release 1.0 · Feature preview</span></footer>
+</div></main></div>
+
+<dialog id="postDialog"><form id="postForm"><header><h2>Create a post</h2><button type="button" data-close>×</button></header><label>Post title<input id="postTitle" required maxlength="90"></label><label>Your message<textarea id="postBody" required rows="4"></textarea></label><label>Category<select id="postCategory"><option>General</option><option>Game discussion</option><option>Question</option><option>Suggestion</option></select></label><button class="primary full">Publish post</button></form></dialog>
+<dialog id="infoDialog"><form method="dialog"><header><h2 id="infoTitle">Emerald Games</h2><button>×</button></header><p id="infoText"></p><button class="primary full">Got it</button></form></dialog>
+<script src="app.js"></script></body></html>
