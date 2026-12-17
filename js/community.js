@@ -4,8 +4,8 @@ const $=s=>document.querySelector(s), username=localStorage.getItem("username"),
 if(!username||localStorage.getItem("loggedIn")!=="true") location.replace("index.html");
 if($("#currentUser")) $("#currentUser").textContent=username||"Member";
 $("#logout").onclick=()=>{localStorage.clear();location.replace("index.html")};
-if(role==="admin") $("#adminLink").hidden=false;
-if(["admin","mod"].includes(role)) $("#moderationLink").hidden=false;
+if(role==="admin" && $("#adminNav")) $("#adminNav").hidden=false;
+if(["admin","mod"].includes(role) && $("#moderationLink")) $("#moderationLink").hidden=false;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=t=>{try{return t?.toDate?t.toDate().toLocaleString(): "Just now"}catch{return "Just now"}};
 let posts=[],events=[],members=[];

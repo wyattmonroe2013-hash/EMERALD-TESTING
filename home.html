@@ -1,510 +1,82 @@
-<!DOCTYPE html> 
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17231a">
 <title>Emerald Games</title>
-
-<link rel="stylesheet" href="style.css">
-
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <script>
-  (function () {
-    const isLoggedIn = localStorage.getItem("loggedIn") === "true";
-    if (!isLoggedIn) {
-      window.location.replace("index.html");
-    }
-  })();
+(function(){if(localStorage.getItem("loggedIn")!=="true")location.replace("index.html")})();
 </script>
-
+<script type="module" src="./js/session.js"></script>
+<script type="module" src="js/playtime.js"></script>
 <style>
-:root{
-  --bg:#0f1115;
-  --panel:#1a1d24;
-  --panel2:#222630;
-  --border:#2e3440;
-  --text:#f3f4f6;
-  --muted:#9ca3af;
-  --primary:#4ade80;
-  --danger:#ef4444;
-  --info:#3b82f6;
-}
-
-*{ box-sizing:border-box; }
-
-body{
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:var(--bg);
-  color:var(--text);
-}
-
-/* =========================
-   TERMS / RESOURCES
-========================= */
-
-.resources-section{
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  margin:60px 0;
-  gap:12px;
-}
-
-.tos-button{
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-
-  min-width:240px;
-  padding:16px 28px;
-
-  background:linear-gradient(
-    135deg,
-    rgba(167,139,250,.18),
-    rgba(139,92,246,.10)
-  );
-
-  color:#c4b5fd;
-  text-decoration:none;
-  font-weight:700;
-  font-size:17px;
-  letter-spacing:.3px;
-
-  border:1px solid rgba(167,139,250,.35);
-  border-radius:16px;
-
-  transition:
-    transform .15s ease,
-    border-color .15s ease,
-    box-shadow .15s ease,
-    background .15s ease;
-}
-
-.tos-button:hover{
-  transform:translateY(-2px);
-
-  border-color:#a78bfa;
-
-  background:linear-gradient(
-    135deg,
-    rgba(167,139,250,.25),
-    rgba(139,92,246,.15)
-  );
-
-  box-shadow:0 0 20px rgba(167,139,250,.20);
-}
-
-.resources-text{
-  margin:0;
-  color:var(--muted);
-  font-size:13px;
-  text-align:center;
-  max-width:500px;
-  line-height:1.5;
-}
-
-/* NAVBAR */
-.navbar{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  flex-wrap:wrap;
-  gap:10px;
-  padding:16px 20px;
-  background:#111827;
-  border-bottom:1px solid var(--border);
-}
-
-.nav-left,
-.nav-right{
-  display:flex;
-  gap:10px;
-  align-items:center;
-  flex-wrap:wrap;
-}
-
-.navbar a,
-.navbar button{
-  color:var(--text);
-  text-decoration:none;
-  padding:8px 12px;
-  border-radius:10px;
-  border:1px solid var(--border);
-  background:var(--panel);
-  cursor:pointer;
-  font-size:14px;
-}
-
-.navbar a:hover,
-.navbar button:hover{
-  border-color:var(--info);
-}
-
-/* 🔵 RESTORED ADMIN BLUE BADGES */
-.admin-link{
-  background:rgba(59,130,246,0.15);
-  color:#60a5fa !important;
-  border-color:#3b82f6;
-}
-
-.logout-btn{
-  background:rgba(239,68,68,0.15);
-  border-color:var(--danger);
-}
-
-.chat-link{
-  background:rgba(74,222,128,0.10);
-  border-color:var(--primary);
-}
-
-.username-badge{
-  padding:6px 10px;
-  border-radius:999px;
-  background:var(--panel);
-  border:1px solid var(--border);
-  color:var(--muted);
-}
-
-/* HEADER */
-header{
-  padding:20px;
-  border-bottom:1px solid var(--border);
-}
-
-header h1{
-  margin:0 0 10px;
-  color:#93c5fd;
-}
-
-header input{
-  width:100%;
-  max-width:400px;
-  padding:12px;
-  border-radius:12px;
-  border:1px solid var(--border);
-  background:#111827;
-  color:var(--text);
-  outline:none;
-}
-
-header input:focus{
-  border-color:var(--info);
-}
-
-h2{
-  margin:20px;
-  color:#4ade80;
-}
-
-main{
-  padding:0 20px;
-}
-
-/* =========================
-   FIXED GAME GRID SIZE
-========================= */
-.game-grid, .video-grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fill, minmax(180px, 1fr));
-  gap:16px;
-}
-
-/* =========================
-   NORMAL ANNOUNCEMENT BAR
-========================= */
-#announcementBar {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  padding: 12px;
-  text-align: center;
-  font-size: 14px;
-  background: #222;
-  color: white;
-  display: none;
-  z-index: 99999;
-  border-top: 1px solid var(--border);
-}
-
-/* =========================
-   🚨 EMERGENCY OVERLAY FIXED
-========================= */
-#emergencyOverlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: #ef4444;
-  color: white;
-  z-index: 100000;
-  display: none;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  font-size: 22px;
-  font-weight: bold;
-}
-
-#emergencyTitle {
-  font-size: 30px;
-  margin-bottom: 20px;
-}
+:root{color-scheme:dark;--bg:#141a15;--surface:#202a21;--surface2:#263329;--line:#394b3c;--text:#f1f5f0;--muted:#aab8aa;--green:#55c879;--green2:#2e9c58;--gold:#d7bd70}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Arial,Helvetica,sans-serif}a{color:inherit;text-decoration:none}button,input{font:inherit}
+.topbar{height:auto;min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:12px clamp(16px,4vw,54px);background:#1b261d;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.7px}.brand-mark{width:39px;height:39px;border-radius:9px;display:grid;place-items:center;background:var(--green);color:#122016;font-size:24px;font-weight:900}.brand small{display:block;font-size:10px;color:var(--muted);font-weight:500;letter-spacing:1.7px}
+.navlinks,.account{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.navlinks a,.account a,.account button{padding:9px 12px;border:1px solid transparent;border-radius:7px;color:#dce7dc;background:transparent;cursor:pointer}.navlinks a:hover,.navlinks a.active{background:#2a3b2d;border-color:#526a55}.account{color:var(--muted)}.account button{border-color:#596b59}.account button:hover{background:#344436}.username-badge{font-size:13px;color:#d5e4d5}
+main{max-width:1440px;margin:auto;padding:28px clamp(16px,4vw,54px) 56px}
+.welcome{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;padding:30px 32px;background:linear-gradient(110deg,#263a2b,#202a21 72%);border:1px solid #49624b;border-left:4px solid var(--green);border-radius:11px}
+.kicker,.section-kicker{font-size:11px;letter-spacing:1.5px;color:var(--green);font-weight:800}.welcome h1{font-size:clamp(28px,4vw,42px);line-height:1.12;margin:8px 0}.welcome p{color:#c1cec1;margin:0;max-width:660px}.welcome-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.button{display:inline-flex;align-items:center;justify-content:center;padding:10px 15px;border-radius:7px;font-weight:700;border:1px solid #627764;background:#263329;color:var(--text)}.button.primary{background:var(--green);border-color:var(--green);color:#112017}.button:hover{filter:brightness(1.08)}.welcome-side{min-width:150px;text-align:center;border-left:1px solid #50624f;padding:10px 8px 10px 25px}.welcome-side strong{display:block;font-size:30px;color:var(--green)}.welcome-side span{font-size:12px;color:var(--muted)}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:16px;margin:30px 0 14px}.section-head h2{font-size:21px;margin:4px 0 0}.section-head p{margin:3px 0 0;color:var(--muted);font-size:13px}
+.hub-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.hub-card{min-height:128px;padding:17px;background:var(--surface);border:1px solid var(--line);border-radius:9px;display:flex;flex-direction:column;justify-content:space-between;transition:border-color .15s,transform .15s}.hub-card:hover{border-color:var(--green);transform:translateY(-2px)}.hub-card .symbol{font-size:20px;color:var(--green);font-weight:700}.hub-card strong{display:block;font-size:15px;margin-top:9px}.hub-card small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.library-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.library-tools input{width:min(320px,75vw);padding:10px 12px;border:1px solid var(--line);border-radius:7px;background:#101711;color:var(--text)}.game-grid,.video-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}.game-card{overflow:hidden;border:1px solid var(--line);border-radius:9px;background:var(--surface);transition:transform .15s,border-color .15s;cursor:pointer}.game-card:hover{transform:translateY(-3px);border-color:var(--green)}.game-card img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#101711}.game-card h3{font-size:14px;padding:11px 12px;margin:0}.empty-state{padding:22px;border:1px dashed var(--line);border-radius:8px;color:var(--muted);text-align:center}
+.resources{margin-top:34px;padding:18px 20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:12px}.resources a{color:var(--green)}
+#announcementBar{display:none;position:fixed;bottom:0;left:0;width:100%;padding:12px;text-align:center;background:#263b2a;border-top:1px solid var(--green);z-index:80}#emergencyOverlay{display:none;position:fixed;inset:0;background:#9f2929;color:white;z-index:1000;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:22px;font-weight:700}#emergencyTitle{font-size:30px;margin-bottom:16px}
+@media(max-width:900px){.topbar{flex-wrap:wrap}.navlinks{order:3;width:100%;overflow:auto}.hub-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){main{padding-top:18px}.welcome{grid-template-columns:1fr;padding:23px}.welcome-side{border-left:0;border-top:1px solid #50624f;padding:12px 0 0;text-align:left}.welcome-side strong{display:inline;margin-right:8px}.section-head{align-items:start;flex-direction:column}.hub-grid{grid-template-columns:1fr 1fr}.hub-card{min-height:118px;padding:13px}.account{width:100%;justify-content:space-between}}
 </style>
 </head>
-
-<script type="module" src="./js/session.js"></script>
-
-<script type="module" src="js/playtime.js"></script>
-
 <body>
-
-<!-- NAVBAR (UNCHANGED STRUCTURE) -->
-<div class="navbar">
-
-  <div class="nav-left">
-    <a href="home.html">Home</a>
-    <a href="community.html" class="chat-link">Community</a>
-    <a href="social.html" class="chat-link">Social Hub</a>
-  </div>
-
-  <div class="nav-right">
-
-    <span id="usernameDisplay" class="username-badge"></span>
-
-    <a href="chat.html" class="chat-link">Chat</a>
-
-    <a href="tickets.html" id="ticketslink" style="display:none;">Support</a>
-    <a href="profile.html" id="profileLink" style="display:none;">Profile</a>
-
-    <a href="admin-tickets.html" id="adminticketslink" class="admin-link" style="display:none;">
-      Resp. Support
-    </a>
-
-    <a href="admin.html" id="adminLink" class="admin-link" style="display:none;">
-      Admin
-    </a>
-
-    <a href="chatmod.html" id="modChatLink" class="admin-link" style="display:none;">
-      Chat Mod
-    </a>
-
-    <a href="view-users.html" id="viewUsersLink" style="display:none;">
-      Users
-    </a>
-
-    <button id="logoutBtn" class="logout-btn">Logout</button>
-
-  </div>
-</div>
-
-<header>
-  <h1>Home</h1>
-  <input type="text" id="searchBar" placeholder="Search games...">
+<header class="topbar">
+<a class="brand" href="home.html"><span class="brand-mark">E</span><span>EMERALD GAMES<small>PLAYER NETWORK</small></span></a>
+<nav class="navlinks" aria-label="Main navigation">
+<a class="active" href="home.html">Home</a><a href="social.html">Social Hub</a><a href="social.html#community">Community</a><a href="chat.html">Chat</a>
+<a href="tickets.html" id="ticketslink" style="display:none">Support</a><a href="profile.html" id="profileLink" style="display:none">Profile</a>
+<a href="admin-tickets.html" id="adminticketslink" style="display:none">Support Admin</a><a href="admin.html" id="adminLink" style="display:none">Admin</a><a href="chatmod.html" id="modChatLink" style="display:none">Chat Mod</a><a href="view-users.html" id="viewUsersLink" style="display:none">Members</a>
+</nav>
+<div class="account"><span id="usernameDisplay" class="username-badge"></span><button id="logoutBtn">Log out</button></div>
 </header>
-
-<h2>Games</h2>
-
-<main id="gameGrid" class="game-grid"></main>
-<main id="videoGrid" class="video-grid"></main>
-
-<!-- TERMS / RESOURCES -->
-
-<!-- TERMS / RESOURCES -->
-
-<div class="resources-section">
-
-  <a href="tos.html" class="tos-button">
-    Emerald Terms of Service
-  </a>
-
-  <p class="resources-text">
-    Additional links and resources are not available at this time.
-  </p>
-
-</div>
-
-<!-- NORMAL ANNOUNCEMENT -->
-<div id="announcementBar"></div>
-
-<!-- 🚨 EMERGENCY OVERLAY (FIXED TEXT SUPPORT) -->
-<div id="emergencyOverlay">
-  <div id="emergencyTitle">EMERGENCY BROADCAST</div>
-  <div id="emergencyText"></div>
-</div>
-
+<main>
+<section class="welcome">
+<div><div class="kicker">YOUR EMERALD GAMES</div><h1>Welcome back, <span id="welcomeName">player</span>.</h1><p>Your games, friends, conversations, and community activity — all in one place.</p><div class="welcome-actions"><a class="button primary" href="#games">Browse games</a><a class="button" href="social.html">Open player hub</a></div></div>
+<div class="welcome-side"><strong>EG</strong><span>One place to play and connect</span></div>
+</section>
+<section aria-labelledby="hubTitle"><div class="section-head"><div><div class="section-kicker">PLAYER NETWORK</div><h2 id="hubTitle">Your hub</h2><p>Jump straight into the parts of Emerald Games you use most.</p></div></div>
+<div class="hub-grid">
+<a class="hub-card" href="social.html"><span class="symbol">◎</span><span><strong>Social Hub</strong><small>Friends, requests, stats, groups and more</small></span></a>
+<a class="hub-card" href="social.html#community"><span class="symbol">▤</span><span><strong>Community</strong><small>Discussions, events and member posts</small></span></a>
+<a class="hub-card" href="chat.html"><span class="symbol">↗</span><span><strong>Messages</strong><small>Continue conversations with other players</small></span></a>
+<a class="hub-card" href="profile.html"><span class="symbol">◉</span><span><strong>Your profile</strong><small>View and manage your player profile</small></span></a>
+</div></section>
+<section id="games"><div class="section-head"><div><div class="section-kicker">GAME LIBRARY</div><h2>Explore games</h2><p>Find something to play.</p></div><div class="library-tools"><input type="search" id="searchBar" placeholder="Search games…" aria-label="Search games"></div></div>
+<div id="gameGrid" class="game-grid"><div class="empty-state">Loading your game library…</div></div><div id="videoGrid" class="video-grid"></div>
+</section>
+<section class="resources"><span>Emerald Games · Player Network</span><span><a href="tos.html">Terms of Service</a> · <a href="view-users.html">Member directory</a></span></section>
+</main>
+<div id="announcementBar" role="status"></div>
+<div id="emergencyOverlay" role="alert"><div id="emergencyTitle">EMERGENCY BROADCAST</div><div id="emergencyText"></div></div>
 <script type="module">
-import { doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { db } from "./js/firebase.js";
-
-const bar = document.getElementById("announcementBar");
-const overlay = document.getElementById("emergencyOverlay");
-const emergencyText = document.getElementById("emergencyText");
-
-/* NORMAL ANNOUNCEMENT */
-onSnapshot(doc(db, "system", "announcement"), (snap) => {
-  if (!snap.exists()) {
-    bar.style.display = "none";
-    return;
-  }
-
-  const data = snap.data();
-
-  if (data.enabled && data.text) {
-    bar.style.display = "block";
-    bar.textContent = data.text;
-  } else {
-    bar.style.display = "none";
-  }
-});
-
-/* 🚨 EMERGENCY BROADCAST (FIXED TEXT) */
-onSnapshot(doc(db, "system", "emergency"), (snap) => {
-  if (!snap.exists()) {
-    overlay.style.display = "none";
-    return;
-  }
-
-  const data = snap.data();
-
-  if (data.enabled) {
-    overlay.style.display = "flex";
-    emergencyText.textContent =
-      data.text || "System emergency active. Please wait for updates.";
-  } else {
-    overlay.style.display = "none";
-  }
-});
+import {doc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {db} from "./js/firebase.js";
+const bar=document.getElementById("announcementBar"),overlay=document.getElementById("emergencyOverlay"),emergencyText=document.getElementById("emergencyText");
+onSnapshot(doc(db,"system","announcement"),snap=>{if(!snap.exists()){bar.style.display="none";return}const d=snap.data();bar.style.display=d.enabled&&d.text?"block":"none";bar.textContent=d.text||""},e=>console.warn("Announcement listener unavailable",e));
+onSnapshot(doc(db,"system","emergency"),snap=>{if(!snap.exists()){overlay.style.display="none";return}const d=snap.data();overlay.style.display=d.enabled?"flex":"none";emergencyText.textContent=d.text||"System emergency active. Please wait for updates."},e=>console.warn("Emergency listener unavailable",e));
 </script>
-
 <script>
-document.getElementById("logoutBtn").addEventListener("click", () => {
-  localStorage.clear();
-  window.location.replace("index.html");
-});
-
-const role = localStorage.getItem("role");
-const username = localStorage.getItem("username");
-const isLoggedIn = localStorage.getItem("loggedIn") === "true";
-const isVIP = localStorage.getItem("vip") === "true";
-
-const usernameDisplay = document.getElementById("usernameDisplay");
-
-if (username && isLoggedIn) {
-  usernameDisplay.textContent =
-    (role === "admin" ? "🛡 " : isVIP ? "⭐ " : "👤 ") + username;
-}
-
-if (isLoggedIn) {
-  document.getElementById("ticketslink").style.display = "inline-block";
-  document.getElementById("profileLink").style.display = "inline-block";
-  document.getElementById("viewUsersLink").style.display = "inline-block";
-}
-
-if (role === "admin" || role === "mod" || isVIP) {
-  document.getElementById("adminticketslink").style.display = "inline-block";
-  document.getElementById("modChatLink").style.display = "inline-block";
-}
-
-if (role === "admin") {
-  document.getElementById("adminLink").style.display = "inline-block";
-}
-
-/* SEARCH */
-const searchBar = document.getElementById("searchBar");
-const gameGrid = document.getElementById("gameGrid");
-const videoGrid = document.getElementById("videoGrid");
-
-function filterItems() {
-  const query = searchBar.value.toLowerCase().trim();
-  const allItems = [...gameGrid.children, ...videoGrid.children];
-
-  allItems.forEach(item => {
-    const text = item.textContent.toLowerCase();
-    item.style.display = (!query || text.includes(query)) ? "" : "none";
-  });
-}
-
-searchBar.addEventListener("input", filterItems);
+const role=(localStorage.getItem("role")||"").toLowerCase(),username=localStorage.getItem("username")||"player",logged=localStorage.getItem("loggedIn")==="true",vip=localStorage.getItem("vip")==="true";
+document.getElementById("welcomeName").textContent=username;
+document.getElementById("usernameDisplay").textContent=(role==="admin"?"Admin · ":vip?"VIP · ":"Player · ")+username;
+document.getElementById("logoutBtn").addEventListener("click",()=>{localStorage.clear();location.replace("index.html")});
+if(logged){["ticketslink","profileLink","viewUsersLink"].forEach(id=>document.getElementById(id).style.display="inline-flex")}
+if(role==="admin"||role==="mod"||vip){["adminticketslink","modChatLink"].forEach(id=>document.getElementById(id).style.display="inline-flex")}
+if(role==="admin")document.getElementById("adminLink").style.display="inline-flex";
+const search=document.getElementById("searchBar"),grid=document.getElementById("gameGrid"),videos=document.getElementById("videoGrid");
+function filterGames(){const q=search.value.toLowerCase().trim();[...grid.children,...videos.children].forEach(card=>{card.style.display=(!q||card.textContent.toLowerCase().includes(q))?"":"none"})}
+search.addEventListener("input",filterGames);new MutationObserver(filterGames).observe(grid,{childList:true});
 </script>
-
 <script src="script.js"></script>
-
-<!-- ================= PUSH NOTIFICATIONS (FIXED + CLEAN) ================= -->
-<script type="module">
-import { getMessaging, getToken, onMessage } 
-from "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
-
-import { app } from "./js/firebase.js";
-
-/* ================= INIT MESSAGING ================= */
-
-let messaging;
-
-try {
-  messaging = getMessaging(app);
-} catch (e) {
-  console.warn("FCM not supported:", e);
-}
-
-/* ================= REQUEST PERMISSION ================= */
-
-async function initPush() {
-  try {
-    if (!messaging) return;
-
-    const permission = await Notification.requestPermission();
-
-    if (permission !== "granted") {
-      console.log("Notification permission denied");
-      return;
-    }
-
-    /* IMPORTANT: Replace with your real VAPID key from Firebase Console */
-    const token = await getToken(messaging, {
-      vapidKey: "BCDlkH0Kp2EWLGF3KA08a-FaGm9bMkPoIGWN9bPz5jdVOHAiyK5xg7Bfz1U236BHvG4l7QOKH2l_UI0DbwwTInI"
-    });
-
-    if (token) {
-      console.log("FCM Token:", token);
-      localStorage.setItem("fcmToken", token);
-    }
-
-  } catch (err) {
-    console.error("Push init error:", err);
-  }
-}
-
-/* ================= FOREGROUND NOTIFICATIONS ================= */
-
-if (messaging) {
-  onMessage(messaging, (payload) => {
-
-    const title = payload?.notification?.title || "Notification";
-    const body = payload?.notification?.body || "";
-
-    alert(`${title}\n\n${body}`);
-  });
-}
-
-/* ================= SERVICE WORKER REGISTRATION ================= */
-
-if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("/js/firebase-messaging-sw.js")
-    .then(() => console.log("Service Worker registered"))
-    .catch(err => console.error("SW error:", err));
-}
-
-/* ================= START ================= */
-
-initPush();
-</script>
-<h1 style="text-align:center;color:green;font-size;">LINKS</h1>
-<p style="text-align:center;color:red;font-size:160;">Securly-plans.github.io</p>
-<p style="text-align:center;color:green;font-size:160;">securly-plans.monroecorp.org</p>
-<p style="text-align:center;color:green;font-size:160;">wyattmonroe2013-hash.github.io/Securly-plans.github.io</p>
 </body>
 </html>
